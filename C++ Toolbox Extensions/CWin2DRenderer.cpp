@@ -198,16 +198,15 @@ void CWin2DRenderer::strokeLine(const S2DPointF32& startPoint, const S2DPointF32
 }
 
 //----------------------------------------------------------------------------------------------------------------------
-void CWin2DRenderer::strokeLines(const S2DPointF32* points, UInt32 count, bool antiAlias, Float32 lineWidth) const
+void CWin2DRenderer::strokeLines(const TBuffer<S2DPointF32>& points, bool antiAlias, Float32 lineWidth) const
 //----------------------------------------------------------------------------------------------------------------------
 {
+	// Setup
+	UInt64	count = points.getCount();
+
 	// Preflight
 	AssertFailIf(!mInternals->mStrokeColor.hasValue());
 	if (!mInternals->mStrokeColor.hasValue())
-		return;
-
-	AssertNotNil(points);
-	if (points == nil)
 		return;
 
 	AssertFailIf(count <= 1);
@@ -219,7 +218,34 @@ void CWin2DRenderer::strokeLines(const S2DPointF32* points, UInt32 count, bool a
 			antiAlias ? CanvasAntialiasing::Antialiased : CanvasAntialiasing::Aliased);
 
 	// Iterate points
-	for (UInt32 i = 0; i < count - 1; i++)
+	for (UInt64 i = 0; i < count - 1; i++)
+		// Draw line
+		mInternals->mCanvasDrawingSession.DrawLine(points[i].mX, points[i].mY, points[i + 1].mX, points[i + 1].mY,
+			*mInternals->mStrokeColor, lineWidth);
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+void CWin2DRenderer::strokeLineSegments(const TBuffer<S2DPointF32>& points, bool antiAlias, Float32 lineWidth) const
+//----------------------------------------------------------------------------------------------------------------------
+{
+	// Setup
+	UInt64	count = points.getCount();
+
+	// Preflight
+	AssertFailIf(!mInternals->mStrokeColor.hasValue());
+	if (!mInternals->mStrokeColor.hasValue())
+		return;
+
+	AssertFailIf(count <= 1);
+	if (count <= 1)
+		return;
+
+	// Setup
+	mInternals->mCanvasDrawingSession.Antialiasing(
+			antiAlias ? CanvasAntialiasing::Antialiased : CanvasAntialiasing::Aliased);
+
+	// Iterate line segments
+	for (UInt64 i = 0; i < count - 1; i += 2)
 		// Draw line
 		mInternals->mCanvasDrawingSession.DrawLine(points[i].mX, points[i].mY, points[i + 1].mX, points[i + 1].mY,
 			*mInternals->mStrokeColor, lineWidth);
