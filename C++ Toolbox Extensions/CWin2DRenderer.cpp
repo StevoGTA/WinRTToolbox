@@ -134,10 +134,11 @@ class CWin2DRenderer::Internals {
 										useLargerArc ? CanvasArcSize::Large : CanvasArcSize::Small);
 							}
 
-		CanvasDrawingSession	mCanvasDrawingSession;
+		CanvasDrawingSession			mCanvasDrawingSession;
 
-		OV<Color>				mFillColor;
-		OV<Color>				mStrokeColor;
+		OV<Color>						mFillColor;
+		OV<Color>						mStrokeColor;
+		std::vector<CanvasActiveLayer>	mCanvasActiveLayers;
 };
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -176,6 +177,26 @@ void CWin2DRenderer::setStrokeColor(const CColor& color)
 {
 	// Update
 	mInternals->mStrokeColor.setValue(Internals::colorFor(color));
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+void CWin2DRenderer::beginClip(const S2DRectF32& rect)
+//----------------------------------------------------------------------------------------------------------------------
+{
+	// Clip
+	mInternals->mCanvasActiveLayers.push_back(
+			mInternals->mCanvasDrawingSession.CreateLayer(1.0f,
+					winrt::Windows::Foundation::Rect(rect.getMinX(), rect.getMinY(), rect.getWidth(),
+							rect.getHeight())));
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+void CWin2DRenderer::endClip()
+//----------------------------------------------------------------------------------------------------------------------
+{
+	// Unclip
+	mInternals->mCanvasActiveLayers.back().Close();
+	mInternals->mCanvasActiveLayers.pop_back();
 }
 
 // MARK: T2DRenderer methods
