@@ -10,6 +10,7 @@
 #include "winrt\Microsoft.Graphics.Canvas.Brushes.h"
 #include "winrt\Microsoft.Graphics.Canvas.Geometry.h"
 #include "winrt\Microsoft.Graphics.Canvas.Text.h"
+#include "winrt\Windows.Foundation.h"
 #include "winrt\Windows.UI.h"
 
 #define Delete(x)	{ delete x; x = nil; }
