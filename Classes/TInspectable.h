@@ -7,7 +7,7 @@
 #undef Delete
 #include <unknwn.h>
 #undef GetCurrentTime	// <unknwn.h> transitively pulls <winuser.h>, whose macro collides with WinUI Timeline::GetCurrentTime() - C4002
-#define Delete(x)	{ delete x; x = nullptr; }
+#define Delete(x)	{ delete x; x = nil; }
 
 #include "winrt\Windows.Foundation.h"
 
